@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plugg</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lugn, peppig anslagstavla för läxor och prov
+   IDEA: en korkbräda där varje prov är en lapp
+   PICTURE: lapparna själva – stora, färgade, klickbara
+   COLOUR+TYPE: rosa/teal/gul som studiesidorna; Fredoka + Nunito
+   LAYOUT: rubrik, nästa prov överst, sedan alla sidor i ett rutnät */
+:root{color-scheme:light dark;--bg:light-dark(#fff7fa,#1a0d16);--card:light-dark(#fff,#2a1624);--ink:light-dark(#2a1020,#fbe9f1);--soft:light-dark(#6d4a5c,#d6b3c5);--line:light-dark(#f0cfdc,#4a2a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;margin:0 0 .3em;text-wrap:balance}
+.top{background:#d4497a;color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px)}
+.top h1{font-size:clamp(38px,6vw,56px)}.top p{margin:0;max-width:60ch;font-size:18px}
+.wrap{max-width:1100px;margin:0 auto}
+main{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
+a.note{display:block;text-decoration:none;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px;transition:transform .15s}
+a.note:hover,a.note:focus-visible{transform:translateY(-3px);border-color:#d4497a;outline:none}
+.tag{display:inline-block;font-weight:800;font-size:14px;border-radius:10px;padding:4px 10px;margin-bottom:12px}
+.note h3{font-size:26px}.note p{margin:.2em 0;color:var(--soft)}
+.when{font-weight:800;margin-top:12px!important;color:var(--ink)!important}
+.soon{background:#ffd23f;color:#2a1020}.done{background:var(--line);color:var(--soft)}
+h2{font-size:24px;margin:34px 0 14px}
+.empty{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Plugg</h1>
+  <p>Här finns alla träningssidor inför prov. Välj en, svara själv först och kolla sedan – det är så man lär sig bäst.</p>
+</div></header>
+<main><div class="wrap">
+  <h2>Kommande prov</h2>
+  <div class="grid" id="up"></div>
+  <h2 id="oldH" hidden>Tidigare prov</h2>
+  <div class="grid" id="old"></div>
+</div></main>
+<script>
+{
+// Lägg till nya sidor här: [mapp, ämne, rubrik, beskrivning, provdatum ÅÅÅÅ-MM-DD]
+const PAGES=[
+  ['rorelse-och-kraft','NO åk 6 · Fysik','Rörelse och kraft','Hastighet, fritt fall, gravitation, friktion, centripetalkraft och mer. Kapitel 2, s. 30–41.','2026-12-09']
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=new Date();today.setHours(0,0,0,0);
+const parse=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd)};
+const DAYS=['söndag','måndag','tisdag','onsdag','torsdag','fredag','lördag'];
+const card=(p,upcoming)=>{const d=parse(p[4]);const n=Math.round((d-today)/864e5);
+  const when=n>1?`Prov ${DAYS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1} · om ${n} dagar`:n===1?'Prov imorgon!':n===0?'Prov idag – lycka till!':`Provet var ${d.getDate()}/${d.getMonth()+1}`;
+  return `<a class="note" href="${esc(p[0])}/"><span class="tag ${upcoming?'soon':'done'}">${esc(p[1])}</span><h3>${esc(p[2])}</h3><p>${esc(p[3])}</p><p class="when">${when}</p></a>`};
+const up=PAGES.filter(p=>parse(p[4])>=today).sort((a,b)=>a[4].localeCompare(b[4]));
+const old=PAGES.filter(p=>parse(p[4])<today).sort((a,b)=>b[4].localeCompare(a[4]));
+document.getElementById('up').innerHTML=up.length?up.map(p=>card(p,true)).join(''):'<p class="empty">Inga prov inbokade just nu.</p>';
+if(old.length){document.getElementById('oldH').hidden=false;document.getElementById('old').innerHTML=old.map(p=>card(p,false)).join('')}
+}
+</script>
+</body>
+</html>
