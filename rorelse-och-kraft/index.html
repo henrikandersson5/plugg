@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rörelse och kraft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: peppig träningsarena för en 12-åring – tydlig, varm, lite tävling
+   IDEA: kapitlets lekplats och idrottsbana – varje del är en "station" med XP
+   PICTURE: en släggkastare man själv kan släppa – centripetalkraft på riktigt
+   COLOUR+TYPE: bokens rosa (dominant), teal (stöd), gul (accent); Fredoka + Nunito
+   LAYOUT: sticky flikrad, en vy i taget, en kolumn på mobil */
+:root{color-scheme:light dark;--bg:light-dark(#fff7fa,#1a0d16);--card:light-dark(#ffffff,#2a1624);--ink:light-dark(#2a1020,#fbe9f1);--soft:light-dark(#6d4a5c,#d6b3c5);--rose:#d4497a;--rose2:light-dark(#fbe0ea,#4a1a33);--teal:light-dark(#0b7f81,#3cc6c8);--teal2:light-dark(#d9f3f2,#123a3b);--sun:#ffd23f;--line:light-dark(#f0cfdc,#4a2a3d);--ok:light-dark(#0b7f55,#4fd39a);--bad:light-dark(#c0283c,#ff7a8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,34px)}h3{font-size:21px}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 18px;font-weight:800;background:var(--rose);color:#fff}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}button.teal{background:var(--teal);color:light-dark(#fff,#0b2324)}
+input[type=text],textarea{font:inherit;font-size:16px;width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.muted{color:var(--soft)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:10;background:var(--rose);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:12px;padding:8px max(3vw,10px);flex-wrap:wrap}
+.brand{font-family:Fredoka;font-weight:700;font-size:20px;margin-right:auto;white-space:nowrap}
+.xp{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;white-space:nowrap}
+.xp .bar{width:90px;height:10px;border-radius:9px;background:#ffffff55;overflow:hidden}.xp .bar i{display:block;height:100%;background:var(--sun);width:0}
+nav{display:flex;gap:4px;overflow-x:auto;width:100%;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:800;padding:8px 14px;border-radius:12px;font-size:15px}
+nav a[aria-current=page]{background:#fff;color:var(--rose)}
+.view{display:none}.view.on{display:block}
+</style>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../" style="color:#fff;text-decoration:none" title="Till alla prov">‹ Rörelse &amp; kraft</a>
+  <div class="xp"><span id="lvl">Snigel</span><span class="bar"><i id="xpbar"></i></span><span id="xpn">0 XP</span></div>
+  <nav id="nav">
+    <a href="#start">Start</a><a href="#lar">Lär dig</a><a href="#kort">Begreppskort</a><a href="#quiz">Quiz</a><a href="#rakna">Räkna</a><a href="#forklara">Förklara</a><a href="#prov">Provläge</a>
+  </nav>
+</div></header>
+
+<!-- START -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center}
+.sim{background:var(--teal2);border-radius:24px;padding:14px;border:2px solid var(--line)}
+.sim .fig{position:relative;min-height:340px}.sim canvas{position:absolute;inset:0;width:100%;height:100%}
+.simctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.simctl label{font-weight:800;font-size:15px;display:flex;gap:8px;align-items:center}
+input[type=range]{accent-color:var(--rose);width:130px}
+#simMsg{min-height:2.8em;font-weight:700;margin-top:6px}
+.count{display:inline-block;background:var(--sun);color:#2a1020;font-weight:800;border-radius:12px;padding:6px 12px;margin-bottom:12px}
+.plan{display:grid;gap:10px;margin-top:16px}
+.plan div{border-left:6px solid var(--line);padding:6px 12px;background:var(--card);border-radius:0 12px 12px 0}
+.plan div.today{border-color:var(--rose);background:var(--rose2)}.plan b{font-family:Fredoka}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:24px}
+.mast{display:grid;gap:9px}.mrow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px;font-weight:700}
+.mrow .b{height:12px;background:var(--rose2);border-radius:9px;overflow:hidden}.mrow .b i{display:block;height:100%;background:var(--teal)}
+.mrow span:last-child{text-align:right}
+.goals li{margin-bottom:6px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.mrow{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3em}}
+</style>
+<main>
+<section class="view band" id="v-start"><div class="wrap">
+  <div class="hero">
+    <div>
+      <span class="count" id="count">Prov på onsdag</span>
+      <h1>Rörelse och kraft – träna inför provet</h1>
+      <p>Allt här bygger på kapitel 2 i NO-boken (s. 30–41). Du lär dig bäst genom att <b>svara själv</b> och sedan kolla – inte genom att bara läsa. Samla XP och gå från snigel till raket!</p>
+      <div class="plan" id="plan"></div>
+    </div>
+    <div class="sim">
+      <h3>Testa: släggkastaren</h3>
+      <div class="fig"><canvas id="sling" aria-label="Släggkastare som snurrar en slägga. Röd pil visar centripetalkraften in mot mitten."></canvas></div>
+      <div class="simctl">
+        <button id="release">Släpp!</button>
+        <label>Fart <input type="range" id="spd" min="1" max="3" step="0.1" value="1.6"></label>
+      </div>
+      <div id="simMsg">Den röda pilen är centripetalkraften – armen drar släggan in mot mitten. Vad tror du händer när hon släpper?</div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Så bra kan du redan</h3><div class="mast" id="mast"></div><p class="small muted">Fylls på när du svarar rätt i quiz och provläge.</p></div>
+    <div class="card"><h3>Målen för kapitlet</h3><p class="small muted">Efter kapitlet ska du kunna:</p>
+      <ul class="goals"><li>förklara vad rörelse är med exempel på hastighet, acceleration och fritt fall</li><li>ge exempel på krafter som påverkar dig varje dag</li><li>förklara gravitationskraft med exempel</li><li>förklara friktionskraft med exempel</li><li>förklara centripetalkraft med exempel</li></ul></div>
+    <div class="card"><h3>Plugga smart</h3><ul class="goals">
+      <li><b>Svara först, titta sen.</b> Att plocka fram svaret ur huvudet är det som gör att du minns.</li>
+      <li><b>Hellre tre korta pass än ett långt.</b> 15–20 minuter, paus, sedan igen imorgon.</li>
+      <li><b>Fel är bra!</b> Det du svarar fel på hamnar i "Repetera" – kör dem tills de sitter.</li>
+      <li><b>Förklara högt</b> för någon hemma. Kan du förklara, då kan du.</li></ul></div>
+  </div>
+</div></section>
+
+<!-- LÄR DIG -->
+<style>
+.stations{display:grid;gap:20px;margin-top:18px}
+.st{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px}
+.st .n{width:56px;height:56px;border-radius:50%;background:var(--rose);color:#fff;font:700 26px Fredoka;display:grid;place-items:center}
+.st ul{padding-left:1.1em;margin:.4em 0}.st li{margin-bottom:5px}
+.fact{background:var(--teal2);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:15px}
+.miss{background:var(--rose2);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:15px}
+details{border:2px solid var(--line);border-radius:14px;padding:8px 14px;margin-top:8px;background:var(--bg)}
+summary{cursor:pointer;font-weight:800;min-height:28px}
+details p{margin:.5em 0 .2em}
+.pg{font-size:13px;color:var(--soft);font-weight:700}
+.fall{background:var(--teal2);border-radius:16px;padding:12px;margin-top:10px}
+.fall .fig{position:relative;min-height:260px}.fall canvas{position:absolute;inset:0;width:100%;height:100%}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chips button{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:8px 14px;font-size:15px}
+.chips button.on{background:var(--teal);color:light-dark(#fff,#0b2324);border-color:var(--teal)}
+@media(max-width:600px){.st{grid-template-columns:1fr}.st .n{width:44px;height:44px;font-size:21px}}
+</style>
+<section class="view band" id="v-lar"><div class="wrap">
+  <h2>Lär dig – 8 stationer</h2>
+  <p>Läs en station i taget. Försök sedan svara på "Kolla dig själv" <b>innan</b> du öppnar svaret.</p>
+  <div class="stations" id="stations"></div>
+</div></section>
+
+<!-- KORT -->
+<style>
+.flip{perspective:1200px;margin:16px auto;max-width:560px}
+.fc{position:relative;height:280px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.f{transform:rotateY(180deg)}
+.fc>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:24px;display:grid;place-items:center;text-align:center;padding:24px;border:2px solid var(--line)}
+.fc .fr{background:var(--rose);color:#fff;font:700 clamp(28px,5vw,40px) Fredoka}
+.fc .bk{background:var(--card);transform:rotateY(180deg);font-size:18px}
+.fc .bk em{display:block;margin-top:10px;font-size:15px;color:var(--soft);font-style:normal}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.boxes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-weight:800;font-size:15px;margin-top:12px}
+.boxes span{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 12px}
+</style>
+<section class="view band" id="v-kort"><div class="wrap">
+  <h2>Begreppskort</h2>
+  <p>Säg svaret högt eller i huvudet – tryck sedan på kortet för att vända. Var ärlig när du väljer!</p>
+  <div class="chips" id="cardMode"><button data-m="t" class="on">Begrepp → förklaring</button><button data-m="d">Förklaring → begrepp</button><button data-m="r">Bara de jag inte kan</button></div>
+  <div class="flip"><div class="fc" id="fc" tabindex="0" role="button" aria-label="Vänd kortet"><div class="fr" id="fcF"></div><div class="bk" id="fcB"></div></div></div>
+  <div class="row" id="cardBtns"><button class="ghost" id="cNo">Inte än</button><button class="teal" id="cYes">Kunde!</button></div>
+  <div class="boxes" id="boxes"></div>
+</div></section>
+
+<!-- QUIZ -->
+<style>
+.qcard{max-width:720px;margin:16px auto}
+.qmeta{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:15px;color:var(--soft);flex-wrap:wrap}
+.qq{font:600 clamp(21px,3vw,26px)/1.25 Fredoka;margin:12px 0 16px}
+.opts{display:grid;gap:10px}
+.opts button{background:var(--bg);color:var(--ink);border:2px solid var(--line);text-align:left;font-weight:700;padding:14px 16px}
+.opts button:hover:not(:disabled){border-color:var(--rose)}
+.opts button.ok{background:var(--teal2);border-color:var(--ok)}.opts button.no{background:var(--rose2);border-color:var(--bad)}
+.opts button:disabled{cursor:default}
+.expl{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--teal2);display:none}
+.expl.show{display:block}.expl b.r{color:var(--ok)}.expl b.w{color:var(--bad)}
+.streak{color:var(--rose)}
+.pop{display:inline-block;animation:pop .6s}@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.done{text-align:center}.big{font:700 clamp(44px,8vw,72px) Fredoka;color:var(--rose)}
+</style>
+<section class="view band" id="v-quiz"><div class="wrap">
+  <h2>Quiz</h2>
+  <p>10 frågor per runda. Det du svarar fel på kommer tillbaka i <b>Repetera</b>.</p>
+  <div class="chips" id="qTopics"></div>
+  <div class="row" style="justify-content:flex-start"><button id="qStart">Starta runda</button><button class="ghost" id="qRep">Repetera fel (<span id="repN">0</span>)</button></div>
+  <div class="card qcard" id="qBox" hidden></div>
+</div></section>
+
+<!-- RÄKNA -->
+<style>
+.tri{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.tri svg{width:150px;height:130px;flex:none}
+.calcq{font:600 22px/1.3 Fredoka;margin:10px 0}
+.ans{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ans input{max-width:180px}.ans .u{font-weight:800}
+</style>
+<section class="view band" id="v-rakna"><div class="wrap">
+  <h2>Räkna med hastighet</h2>
+  <div class="card tri">
+    <svg viewBox="0 0 150 130" aria-label="Formeltriangel: sträcka överst, hastighet och tid nederst"><polygon points="75,6 144,124 6,124" fill="none" stroke="var(--rose)" stroke-width="4" stroke-linejoin="round"/><line x1="40" y1="72" x2="110" y2="72" stroke="var(--rose)" stroke-width="3"/><line x1="75" y1="72" x2="75" y2="124" stroke="var(--rose)" stroke-width="3"/><text x="75" y="60" text-anchor="middle" font-family="Fredoka" font-size="20" fill="currentColor">sträcka</text><text x="46" y="108" text-anchor="middle" font-family="Fredoka" font-size="15" fill="currentColor">hastighet</text><text x="105" y="108" text-anchor="middle" font-family="Fredoka" font-size="16" fill="currentColor">tid</text></svg>
+    <div><p style="margin:0"><b>Hastighet = sträcka ÷ tid</b><br>Sträcka = hastighet · tid<br>Tid = sträcka ÷ hastighet</p><p class="small muted" style="margin:.4em 0 0">Täck över det du vill räkna ut i triangeln – det som är kvar visar hur du räknar.</p></div>
+  </div>
+  <div class="chips" id="cLevel"><button data-l="1" class="on">Lagom</button><button data-l="2">Utmaning</button></div>
+  <div class="card qcard" id="cBox"></div>
+</div></section>
+
+<!-- FÖRKLARA -->
+<style>
+.ex textarea{min-height:120px;margin:10px 0}
+.kp{display:grid;gap:8px;margin:10px 0}
+.kp label{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px;font-weight:700;cursor:pointer}
+.kp input{width:22px;height:22px;flex:none;accent-color:var(--teal);margin-top:2px}
+.model{background:var(--teal2);border-radius:14px;padding:12px 14px}
+.exlist{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.exlist button{min-width:44px;padding:8px;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.exlist button.d{background:var(--teal);color:light-dark(#fff,#0b2324);border-color:var(--teal)}
+.exlist button.cur{outline:3px solid var(--rose)}
+</style>
+<section class="view band" id="v-forklara"><div class="wrap">
+  <h2>Förklara – provfrågor med egna ord</h2>
+  <p>På provet får du ofta <b>förklara</b> och <b>ge exempel</b>. Skriv ditt svar, öppna sedan facit och bocka för det du fick med.</p>
+  <div class="exlist" id="exList"></div>
+  <div class="card ex qcard" id="exBox"></div>
+</div></section>
+
+<!-- PROV -->
+<style>
+.res li{margin-bottom:10px}.tbl{display:grid;gap:8px;margin:14px 0}
+</style>
+<section class="view band" id="v-prov"><div class="wrap">
+  <h2>Provläge</h2>
+  <p>15 blandade frågor från hela kapitlet, och du ser inte facit förrän i slutet – precis som på riktigt. Perfekt på onsdag morgon!</p>
+  <p class="muted" id="best"></p>
+  <button id="pStart">Starta provet</button>
+  <div class="card qcard" id="pBox" hidden></div>
+</div></section>
+</main>
+
+<script>
+{
+const T={rorelse:'Rörelse & hastighet',fall:'Fritt fall',kraft:'Vad är kraft?',grav:'Gravitation & tidvatten',frik:'Friktion',cirkel:'Cirkelrörelse',tyngd:'Tyngdpunkt',mot:'Kraft & motkraft'};
+const Q=[
+['r1','rorelse','Vad betyder rörelse i fysiken?',['Att något flyttar sig på något sätt','Att något är tungt','Att något är varmt','Att något har en kraft'],'Rörelse betyder att något flyttar sig. Allt rör sig – till och med jorden, som snurrar runt solen och runt sin egen axel.'],
+['r2','rorelse','Du cyklar 30 km på 2 timmar. Vilken är din medelhastighet?',['15 km/h','60 km/h','32 km/h','28 km/h'],'Hastighet = sträcka ÷ tid = 30 ÷ 2 = 15 km/h.'],
+['r3','rorelse','Varför kallas 15 km/h i cykelexemplet för medelhastighet?',['Du cyklar inte exakt lika fort hela tiden – det är ett genomsnitt','Det är den högsta farten','Det är den lägsta farten','Man mäter den mitt på vägen'],'Du bromsar vid korsningar och åker fortare i nerförsbackar. 15 km/h är ett genomsnitt – en medelhastighet.'],
+['r4','rorelse','Vilka är de vanligaste enheterna för hastighet?',['km/h och m/s','kg och N','Bara meter','km och timmar var för sig'],'Hastighet anges alltid som sträcka per tid: kilometer per timme (km/h) eller meter per sekund (m/s).'],
+['r5','rorelse','Vad kallas det när något ökar sin hastighet?',['Accelerera','Retardera','Rotera','Bromsa'],'Att öka sin hastighet heter att accelerera.'],
+['r6','rorelse','Vad betyder retardera?',['Bromsa in – minska hastigheten','Öka hastigheten','Svänga','Stå helt still'],'Retardera = bromsa in. Motsatsen är accelerera.'],
+['r7','rorelse','Vilken hastighetsgräns är vanlig utanför skolor och i villaområden?',['30 km/h','70 km/h','110 km/h','50 m/s'],'30 km/h utanför skolor och i villaområden, 70 km/h på mindre vägar och 110 km/h på motorväg.'],
+['r8','rorelse','En cyklist rullar nerför en backe och får högre och högre fart. Vad gör cyklisten?',['Accelererar','Retarderar','Håller konstant fart','Står still'],'Farten ökar – alltså accelererar cyklisten.'],
+['f1','fall','Vem undersökte fritt fall för ungefär 400 år sedan?',['Galileo Galilei','Isaac Newton','Albert Einstein','Anders Celsius'],'Italienaren Galileo Galilei. Det sägs att han släppte saker från lutande tornet i Pisa.'],
+['f2','fall','Vad trodde man om fallande saker innan Galilei?',['Att tunga saker faller snabbare än lätta','Att lätta saker faller snabbare','Att ingenting faller','Att saker faller uppåt'],'Man trodde att tunga föremål faller snabbare. Galilei visade att det inte stämmer.'],
+['f3','fall','Galilei släppte olika tunga föremål samtidigt. Vad hände?',['De landade samtidigt','Det tyngsta landade först','Det lättaste landade först','De landade aldrig'],'Alla föremålen landade samtidigt – tunga och lätta faller lika snabbt (om inte luften stör, som med en fjäder).'],
+['f4','fall','Vad kallas accelerationen för något som faller fritt?',['Tyngdacceleration','Medelhastighet','Retardation','Centripetalkraft'],'Ett fallande föremål ökar sin hastighet lika mycket hela tiden. Den accelerationen kallas tyngdacceleration.'],
+['f5','fall','Två personer hoppar från ett flygplan – en väger mycket, en väger lite. Vem kommer ner först enligt kapitlet?',['De faller lika snabbt','Den som väger mest','Den som väger minst','Den som hoppar sist'],'Precis som i Galileis försök faller de lika snabbt. Glöm inte att motivera på provet: tyngdaccelerationen är lika stor för alla föremål.'],
+['f6','fall','Varför ökar inte fallskärmshopparens fart hur mycket som helst?',['Luften bromsar – hon når en gränshastighet','Gravitationen försvinner','Flygplanet drar henne','Jorden slutar dra'],'Luftmotståndet bromsar, så farten slutar öka vid en gränshastighet.'],
+['f7','fall','Vad händer när fallskärmen vecklas ut?',['Luftmotståndet ökar och farten minskar','Gravitationen blir starkare','Hon faller ännu snabbare','Ingenting'],'Skärmen tar mycket luft, luftmotståndet ökar och farten minskar.'],
+['f8','fall','Pilgrimsfalken är världens snabbaste fågel när den dyker. Ungefär hur fort?',['320 km/h','32 km/h','3 200 km/h','12 km/h'],'Cirka 320 km/h när den dyker – snabbare än något annat djur.'],
+['f9','fall','Du släpper en fjäder och en sten där det inte finns någon luft alls (vakuum). Vad händer?',['De landar samtidigt','Stenen landar först','Fjädern landar först','Fjädern svävar kvar'],'Utan luft finns inget luftmotstånd som bromsar fjädern, så de faller lika snabbt. Testa i fallförsöket under "Lär dig"!'],
+['f10','fall','Attraktionen "Fritt fall" på nöjesfältet – är det egentligen fritt fall?',['Nej, man bromsas och faller inte helt fritt','Ja, precis som Galileis försök','Ja, men bara uppåt','Nej, man står still'],'Man åker ner i hög fart, men det är inte riktigt fritt fall eftersom man inte faller helt fritt.'],
+['k1','kraft','Vad behövs för att något ska börja röra sig, stanna eller ändra riktning?',['En kraft','Värme','Ljus','Ingenting'],'Det behövs en kraft. För att något ska accelerera eller retardera måste det påverkas av en kraft.'],
+['k2','kraft','På vilka två sätt kan en kraft verka enligt boken?',['Den kan dra eller skjuta','Den kan lysa eller värma','Den kan smälta eller frysa','Den kan väga eller mäta'],'En kraft drar i något eller skjuter på något.'],
+['k3','kraft','Kan man se en kraft?',['Nej, men man kan se vad den gör','Ja, den syns som en pil','Ja, men bara i mörker','Bara i mikroskop'],'Krafter är osynliga, men vi ser resultatet – något rör sig, stannar, svänger eller ändrar form.'],
+['k4','kraft','Vilken enhet mäter man kraft i?',['Newton (N)','Kilogram (kg)','km/h','Meter'],'Kraft mäts i newton, förkortat N – efter Isaac Newton.'],
+['k5','kraft','Du väger 48 kg. Ungefär hur stor är gravitationskraften från jorden på dig?',['480 N','48 N','4 800 N','4,8 N'],'Ungefär 10 N för varje kilo: 48 · 10 = 480 N.'],
+['k6','kraft','Vilken kraft kan verka på avstånd, utan att något nuddar?',['Gravitationskraften','Friktionen mellan sko och mark','När du knuffar en dörr','När du drar i ett rep'],'Gravitationen drar fast saker inte nuddar varandra – till exempel jorden och månen.'],
+['k7','kraft','Vad kan en kraft göra förutom att ändra hur något rör sig?',['Ändra formen på något','Göra något osynligt','Ändra färgen','Göra något lättare'],'En kraft kan också få något att ändra form – tänk på en boll som trycks ihop.'],
+['g1','grav','Vem kom på att samma kraft som drar äpplet till marken håller himlakropparna i sina banor?',['Isaac Newton','Galileo Galilei','Pythagoras','Carl von Linné'],'Engelsmannen Isaac Newton, i slutet av 1600-talet.'],
+['g2','grav','Vad kallas kraften som håller dig kvar på marken?',['Gravitationskraft','Friktionskraft','Centripetalkraft','Motkraft'],'Gravitationskraft – kallas också dragningskraft eller tyngdkraft.'],
+['g3','grav','Två stenar drar faktiskt i varandra med gravitation. Varför märks det inte?',['De är för små – minst en kropp måste vara väldigt stor','De har ingen gravitation','Friktionen tar bort den','Det är för kallt'],'Gravitation finns mellan alla kroppar, men den märks bara om minst en av dem är väldigt stor och tung, som jorden.'],
+['g4','grav','När blir gravitationskraften mellan två kroppar större?',['När de är större och närmare varandra','När de är längre ifrån varandra','När de är varmare','När de rör sig snabbare'],'Ju större kropparna är och ju närmare de är varandra, desto större blir gravitationskraften.'],
+['g5','grav','Vad håller månen kvar i sin bana runt jorden?',['Jordens gravitationskraft','Solens ljus','Friktion i rymden','Ingenting'],'Jordens gravitationskraft håller månen i en nästan cirkelrund bana. På samma sätt håller solen planeterna.'],
+['g6','grav','Vad orsakar tidvatten?',['Månens gravitationskraft drar i haven','Vinden','Jordens värme','Stora fartyg'],'Månen är vår närmaste himlakropp. Dess gravitation drar i vattnet i haven.'],
+['g7','grav','Vad kallas det när vattnet stiger vid tidvatten?',['Flod','Ebb','Tsunami','Ström'],'Flod = vattnet stiger. Ebb = vattnet sjunker undan.'],
+['g8','grav','Hur ofta sjunker havet undan och kommer tillbaka i till exempel Frankrike?',['Två gånger per dygn','En gång per dygn','En gång i veckan','Varje timme'],'Havet sjunker undan och kommer tillbaka två gånger varje dygn.'],
+['g9','grav','Varför märks tidvattnet knappt runt Sverige?',['Haven runt Sverige är inte så djupa','Månen syns inte här','Det är för kallt','Sverige har ingen gravitation'],'Bland annat för att vi inte har så djupa hav. Längre söderut märks det tydligt.'],
+['g10','grav','Hur stor kan skillnaden mellan ebb och flod som mest bli?',['Mer än tio meter','Några centimeter','Precis en meter','Hundra meter'],'Som mest kan vattennivån skilja mer än tio meter – båtar kan bli liggande på torra botten!'],
+['fr1','frik','Vad är friktionskraft?',['Kraften mellan två ytor som gnids mot varandra','Kraften som drar mot jordens mitt','Kraften mot cirkelns centrum','Kraften i en magnet'],'Friktion uppstår mellan två ytor som gnids mot varandra. Den bromsar, men kan också hjälpa något att få fart.'],
+['fr2','frik','Var blir friktionen störst?',['På en mycket ojämn yta, som sandpapper','På is','På glas','På blank metall'],'Nästan alla ytor är ojämna. Ju ojämnare yta, desto mer friktion. Det är lättare att glida på is än på betong.'],
+['fr3','frik','När vill man ha LITE friktion?',['Skridskor på is','Vinterdäck','Fotbollsskor med dubbar','Klistervalla i uppförsbacke'],'Med skridskor vill man glida – liten kontaktyta och blankt, hårt blad ger lite friktion.'],
+['fr4','frik','När vill man ha MYCKET friktion?',['När bilen ska bromsa på en hal väg','När en kajak ska glida fort','På skidor med glidvalla','När en curlingsten ska glida långt'],'När man bromsar vill man stanna så fort som möjligt – då behövs mycket friktion.'],
+['fr5','frik','Varför har fotbollsskor dubbar?',['För bra grepp – snabba stopp, vändningar och fäste','För att springa tystare','För att bli tyngre','För att minska friktionen'],'Dubbarna ökar friktionen mot gräset. Med bra grepp kan du stoppa, byta riktning och få fart.'],
+['fr6','frik','Varför glider skridskor bättre än vanliga skor på is?',['Liten kontaktyta och blankt, hårt blad','De är tyngre','De är varmare','Isen blir ojämn'],'Kontaktytan mot isen blir mycket mindre och bladet är blankt och hårt – friktionen blir mindre.'],
+['fr7','frik','Du gnuggar händerna mot varandra och de blir varma. Vilken kraft?',['Friktion – den blir till värme','Gravitation','Centripetalkraft','Motkraft'],'När ytor gnids mot varandra blir friktionen till värme. Samma sak tänder en tändsticka.'],
+['fr8','frik','Vad skulle hända i en värld helt utan friktion?',['Du kan inte få fart – och glider för evigt om du väl rör dig','Allt fungerar som vanligt','Allt faller uppåt','Allt blir varmt'],'Utan friktion har du inget fäste att ta fart med. Men om du väl rör dig fortsätter du glida hela tiden.'],
+['fr9','frik','Luftmotstånd är en sorts …',['friktion','gravitation','centripetalkraft','tyngdpunkt'],'Luftmotstånd är friktion mot luften – som motvind på cykeln.'],
+['fr10','frik','Varför finns det ingen friktion ute i rymden?',['Det finns ingen luft eller något annat som bromsar','Det är för kallt','Solen tar bort den','Det är mörkt'],'I universums vakuum finns ingen luft och inget annat som stoppar upp.'],
+['fr11','frik','Varför sopar curlingspelarna framför stenen?',['För att styra den och få den att glida längre','För att få den att stanna','För att värma händerna','För att öka gravitationen'],'Sopningen styr stenen och gör att den glider längre – alltså mindre friktion.'],
+['fr12','frik','Varför har vinterdäck större mönsterdjup?',['För mer friktion och bättre fäste på hal väg','För att rulla lättare','För att bli tystare','För att väga mindre'],'Djupare mönster (och ibland dubbar) ger mer friktion så att bilen inte halkar.'],
+['c1','cirkel','Vad kallas kraften som håller något kvar i en cirkelrörelse?',['Centripetalkraft','Friktionskraft','Motkraft','Tyngdkraft'],'Centripetalkraft. Den finns i alla cirkelrörelser.'],
+['c2','cirkel','Åt vilket håll pekar centripetalkraften?',['In mot cirkelns centrum','Utåt från centrum','Framåt','Rakt nedåt'],'Namnet kommer från latin och betyder ungefär "kraft som pekar mot centrum".'],
+['c3','cirkel','Släggkastaren släpper taget. Hur flyger släggan?',['Rakt fram från där hon släppte','Rakt ut från mitten','Vidare i en cirkel','Rakt upp'],'När centripetalkraften försvinner fortsätter släggan rakt fram. Testa själv på startsidan!'],
+['c4','cirkel','Släggkastaren snurrar fortare. Vad händer med kraften hon måste hålla med?',['Den blir större','Den blir mindre','Den blir noll','Den pekar utåt'],'Ju fortare hon snurrar, desto större kraft behövs för att hålla i släggan.'],
+['c5','cirkel','Vad ger centripetalkraften när en bil kör i en kurva?',['Friktionen mellan däcken och vägen','Motorn','Ratten','Luftmotståndet'],'Friktionen mellan däck och vägbana pekar in mot kurvans centrum.'],
+['c6','cirkel','En bil kör in i en kurva på blank is och tappar greppet. Vad händer?',['Den åker rakt fram – kanske ner i diket','Den svänger skarpare','Den stannar direkt','Den lyfter'],'Utan friktion finns ingen centripetalkraft, så bilen fortsätter rakt fram – precis som släggan.'],
+['c7','cirkel','Vad betyder ordet centripetal ungefär?',['Som pekar mot centrum','Som snurrar fort','Som kommer från solen','Som bromsar'],'Från latin: "kraft som pekar mot centrum".'],
+['c8','cirkel','Vilken kraft påverkar cyklisterna när de trampar runt den svängda banan på en velodrom?',['Centripetalkraften','Ingen kraft alls','Tidvattnet','Bara luftmotståndet'],'De rör sig runt i en bana – en cirkelrörelse – och då verkar centripetalkraften.'],
+['t1','tyngd','Vad är tyngdpunkt?',['Punkten i ett föremål där gravitationskraften drar','Den tyngsta platsen på jorden','Punkten där friktionen är störst','Föremålets högsta punkt'],'Tyngdpunkten är den punkt där gravitationen drar. Därifrån ritar man kraftpilen.'],
+['t2','tyngd','När står ett föremål stadigt?',['När tyngdpunkten är rakt över stödytan','När det är högt','När tyngdpunkten är utanför stödytan','När det är lätt'],'Tyngdpunkten måste finnas rakt över stödytan, annars tippar föremålet.'],
+['t3','tyngd','Varför är det svårt att cykla enhjuling?',['Stödytan är liten, så tyngdpunkten hamnar lätt vid sidan','Hjulet är för stort','Det finns ingen friktion','Gravitationen är starkare'],'Med liten stödyta vinglar du lätt till, tyngdpunkten hamnar vid sidan och du ramlar.'],
+['t4','tyngd','Var ritar man gravitationens kraftpil på ett äpple?',['Från äpplets tyngdpunkt i mitten','Från skaftet','Från marken','Man måste rita miljontals pilar'],'Gravitationen drar i varje liten del, men det är enklast att rita en pil från tyngdpunkten mitt i äpplet.'],
+['m1','mot','Du håller ett äpple stilla i handen. Hur stor är handens motkraft?',['Lika stor som gravitationskraften, åt motsatt håll','Större än gravitationskraften','Mindre än gravitationskraften','Den finns inte'],'Motkraften är lika stor som gravitationskraften men riktad åt motsatt håll – därför ligger äpplet still.'],
+['m2','mot','När du simmar puttar du vattnet bakåt. Vad händer?',['Motkraften får dig att åka framåt','Du åker bakåt','Ingenting','Du sjunker'],'Du trycker vattnet bakåt – motkraften trycker dig framåt.'],
+['m3','mot','Hur kommer en raket uppåt?',['Bränslet pressas nedåt och motkraften lyfter raketen','Månen drar upp den','Den har vingar','Luften under är lättare'],'Brinnande bränsle pressas nedåt, och samtidigt lyfter motkraften raketen uppåt.'],
+['m4','mot','Du sitter i en båt och trycker mot bryggan. Vad händer?',['Motkraften gör att båten glider iväg','Bryggan flyttar sig','Båten åker in mot bryggan','Ingenting'],'Du trycker på bryggan – motkraften trycker båten åt andra hållet.'],
+['m5','mot','Varför måste en Formel 1-förare sitta ordentligt fastspänd?',['Bilen accelererar och bromsar så snabbt att krafterna blir stora','Bilen är liten','Det blåser mycket','För att minska friktionen'],'Bilen går från stillastående till över 100 km/h på några sekunder och bromsar lika snabbt – det ger stora krafter på föraren.']
+];
+const CARDS=[
+['acceleration','Att öka sin hastighet.','Racerbilen efter startskottet.'],
+['retardera','Att bromsa in – minska hastigheten.','Cyklisten som bromsar vid korsningen.'],
+['hastighet','Hur fort något rör sig: sträcka per tid. Kallas också fart.','km/h eller m/s.'],
+['medelhastighet','Den genomsnittliga hastigheten för hela sträckan.','30 km på 2 timmar = 15 km/h.'],
+['fritt fall','När något faller fritt utan att något bromsar det.','Galileis föremål från tornet i Pisa.'],
+['tyngdacceleration','Accelerationen för något som faller fritt. Den är lika stor hela tiden.','Tunga och lätta saker ökar farten lika mycket.'],
+['kraft','Något som drar eller skjuter. Behövs för att något ska börja röra sig, stanna, svänga eller ändra form.','En spark på en boll.'],
+['newton (N)','Enheten för kraft.','48 kg ger ungefär 480 N.'],
+['gravitationskraft','Kraften som drar kroppar mot varandra. Kallas också dragningskraft.','Äpplet faller, månen hålls i sin bana.'],
+['tyngdkraft','Ett annat namn för gravitationskraften – den som håller dig kvar på marken.','Det du tappar ramlar ner.'],
+['tidvatten','Havet sjunker undan och kommer tillbaka två gånger per dygn, för att månens gravitation drar i vattnet.','Tydligt i Storbritannien och Frankrike.'],
+['flod och ebb','Flod: vattnet stiger. Ebb: vattnet sjunker undan.','Båtar kan bli liggande på torra botten vid ebb.'],
+['friktionskraft','Kraften mellan två ytor som gnids mot varandra. Bromsar, men ger också fäste.','Dubbar, vinterdäck, skridskor.'],
+['luftmotstånd','Friktion mot luften.','Motvind på cykeln, fallskärmen.'],
+['gränshastighet','Den högsta farten något når när det faller, för att luften bromsar.','Fallskärmshopparen innan skärmen fälls ut.'],
+['cirkelrörelse','När något rör sig runt i en cirkel.','Släggkastarens slägga, bilen i kurvan.'],
+['centripetalkraft','Kraften i en cirkelrörelse. Den pekar in mot centrum.','Armen som håller släggan, friktionen i en kurva.'],
+['tyngdpunkt','Punkten i ett föremål där gravitationskraften drar.','Står stadigt om tyngdpunkten är över stödytan.'],
+['stödyta','Ytan som ett föremål står eller vilar på.','Enhjulingen har liten stödyta – lätt att ramla.'],
+['motkraft','En kraft som är lika stor men riktad åt motsatt håll.','Handen som håller upp äpplet, båten som skjuts från bryggan.']
+];
+const EX=[
+['Vad är medelhastighet? Ge ett exempel med siffror.',['Det är hur fort något rört sig i genomsnitt','Man delar sträckan med tiden','Farten varierar på vägen (man bromsar, åker fortare)','Ett exempel med siffror, t.ex. 30 km på 2 h = 15 km/h'],'Medelhastighet är den genomsnittliga farten för hela sträckan. Man räknar sträcka ÷ tid. Om jag cyklar 30 km på 2 timmar är medelhastigheten 15 km/h, fast jag ibland bromsar och ibland åker fortare.'],
+['Vad kallas det när något ökar i hastighet – och när det minskar?',['Ökar = accelerera','Minskar = retardera (bromsa)','Ett exempel, t.ex. racerbil eller cykel'],'När något ökar sin hastighet accelererar det, t.ex. racerbilen efter startskottet. När det bromsar in retarderar det.'],
+['Vad menas med fritt fall? Vad kom Galilei fram till?',['Något som faller fritt mot marken','Tunga och lätta föremål faller lika snabbt','Accelerationen är lika stor hela tiden (tyngdacceleration)','Förr trodde man att tunga saker faller snabbare'],'Fritt fall är när något faller fritt mot marken. Galilei visade att tunga och lätta föremål landar samtidigt – förr trodde man att tunga föll snabbare. Accelerationen är lika stor hela tiden och kallas tyngdacceleration.'],
+['Två personer hoppar från ett flygplan. Vem kommer först? a) den som väger mest b) den som väger minst c) de faller lika snabbt. Motivera.',['Svar c: de faller lika snabbt','Tyngdaccelerationen är lika stor för alla','Hänvisar till Galileis försök'],'c) De faller lika snabbt. Galilei visade att alla föremål som faller fritt har samma acceleration – tyngdaccelerationen – oavsett hur mycket de väger.'],
+['Vad är en kraft? Förklara med exempel.',['En kraft drar eller skjuter','Kraft behövs för att något ska börja röra sig, stanna eller ändra riktning','Man ser inte kraften, bara vad den gör','Minst ett vardagsexempel (sparka boll, tappa något, bromsa)'],'En kraft drar i eller skjuter på något. Den behövs för att något ska börja röra sig, stanna, svänga eller ändra form. Man kan inte se kraften, bara resultatet. Exempel: när jag sparkar en boll får den fart.'],
+['Vad kallas kraften som håller dig kvar på marken? Berätta om den.',['Gravitationskraft (dragningskraft/tyngdkraft)','Den drar kroppar mot varandra','Jorden är så stor att kraften märks','Newton kom på att samma kraft håller planeter och månen i sina banor'],'Gravitationskraften, även kallad tyngdkraft eller dragningskraft. Den drar alla kroppar mot varandra, men märks bara när en kropp är väldigt stor, som jorden. Newton förstod att samma kraft som får äpplet att falla håller månen i sin bana.'],
+['Vad menas med tidvatten? Kan månen dra i haven på jorden?',['Ja, månens gravitationskraft drar i haven','Havet sjunker undan och kommer tillbaka två gånger per dygn','Flod = stiger, ebb = sjunker','Märks knappt i Sverige men tydligt t.ex. i Frankrike'],'Ja! Månens gravitation drar i vattnet i haven. Då sjunker havet undan och kommer tillbaka två gånger per dygn – det kallas tidvatten. När vattnet stiger heter det flod och när det sjunker heter det ebb. I Sverige märks det knappt, men i Frankrike och Storbritannien kan skillnaden bli flera meter.'],
+['Ge exempel på när man vill ha LITE friktion.',['Minst två exempel (skridskor, kajak, glidvalla, curling, cykelhjälm)','Förklarar varför: man vill glida/få upp farten','Nämner gärna luftmotstånd som friktion'],'Med skridskor på isen, med glidvalla på skidorna och för en kajak på vattnet vill man glida lätt. Tävlingscyklister har speciella hjälmar för att minska luftmotståndet, som också är friktion.'],
+['Ge exempel på när man vill ha MYCKET friktion.',['Minst två exempel (bromsa bil, vinterdäck/dubbar, fotbollsskor, klistervalla)','Förklarar varför: för grepp/fäste, inte halka'],'När bilen ska bromsa, med vinterdäck och dubbar på hala vägar, med fotbollsskor med dubbar och med klistervalla när man åker skidor uppför. Då får man bra grepp och halkar inte.'],
+['Varför har fotbollsskor dubbar?',['Dubbarna ökar friktionen mot gräset','Bättre grepp','Kan stoppa snabbt, byta riktning och ta fart'],'Dubbarna ökar friktionen mellan skon och gräset. Med bra grepp kan man göra snabba stopp, byta riktning och få fäste för att springa.'],
+['Faller stora stenar snabbare än små?',['Nej, de faller lika snabbt','Samma acceleration (tyngdacceleration) för alla','Galilei visade det'],'Nej. Stora och små stenar faller lika snabbt eftersom tyngdaccelerationen är lika stor för alla föremål. Det visade Galilei.'],
+['Varför snurrar släggkastaren runt innan hon kastar? Vad är centripetalkraft?',['Hon snurrar för att ge släggan hög fart','Centripetalkraften pekar in mot centrum och håller släggan i cirkeln','När hon släpper fortsätter släggan rakt fram','Ju fortare, desto större kraft behövs'],'Hon snurrar för att släggan ska få hög fart. Med armen drar hon släggan in mot mitten – det är centripetalkraften. Ju fortare, desto större kraft. När hon släpper försvinner kraften och släggan fortsätter rakt fram och landar långt bort.'],
+['Förklara vad som händer när en bil kör i en kurva – och på is.',['Friktionen mellan däck och väg är centripetalkraften','Den pekar in mot kurvans centrum','På is försvinner friktionen och bilen åker rakt fram'],'I kurvan är det friktionen mellan däcken och vägen som är centripetalkraften och pekar in mot kurvans centrum. På is blir friktionen för liten, så bilen fortsätter rakt fram – kanske ner i diket.'],
+['Varför blir händerna varma när du gnuggar dem mot varandra?',['Det är friktion','Friktionen blir till värme','Exempel: tändstickan'],'Det är friktion mellan händerna. När ytor gnids mot varandra omvandlas friktionen till värme – på samma sätt tänds en tändsticka.'],
+['Förklara tyngdpunkt. Varför är det svårt att cykla enhjuling?',['Tyngdpunkten är punkten där gravitationen drar','Föremålet står stadigt om tyngdpunkten är över stödytan','Enhjulingen har liten stödyta','Tyngdpunkten hamnar lätt vid sidan – man ramlar'],'Tyngdpunkten är punkten där gravitationskraften drar. Ett föremål står stadigt om tyngdpunkten är rakt över stödytan. En enhjuling har så liten stödyta att tyngdpunkten lätt hamnar vid sidan, och då ramlar man.'],
+['Förklara kraft och motkraft med exempel.',['Motkraften är lika stor som kraften','Den är riktad åt motsatt håll','Minst ett exempel (äpplet i handen, simning, raket, båten vid bryggan)'],'När jag håller ett äpple drar gravitationen det nedåt, och min hand trycker uppåt med en lika stor motkraft åt motsatt håll. När jag simmar trycker jag vattnet bakåt, och motkraften för mig framåt.']
+];
+const ST=[
+['rorelse','Rörelse och hastighet','s. 32',['<b>Rörelse</b> betyder att något flyttar sig. Allt rör sig – även jorden, som snurrar runt solen och runt sin egen axel.','<b>Hastighet</b> (fart) är hur fort något rör sig.','<b>Medelhastighet</b> = sträcka ÷ tid. 30 km på 2 timmar blir 15 km/h. Man åker nästan aldrig exakt lika fort hela tiden, så det är ett genomsnitt.','Enheter: alltid <b>sträcka per tid</b>, t.ex. km/h och m/s.','<b>Accelerera</b> = öka farten. <b>Retardera</b> = bromsa.'],'Usain Bolt sprang 100 m på 9,58 sekunder – i genomsnitt ungefär 38 km/h.','',[['Vad är skillnaden mellan att accelerera och att retardera?','Accelerera = öka hastigheten. Retardera = bromsa in, minska hastigheten.'],['Du springer 10 km på 2 timmar. Vilken är medelhastigheten?','10 ÷ 2 = 5 km/h.']]],
+['fall','Fritt fall','s. 33 och 40',['För ungefär 400 år sedan undersökte <b>Galileo Galilei</b> hur saker faller. Den rörelsen kallas <b>fritt fall</b>.','Förr trodde man att tunga saker faller snabbare. Galilei visade att tunga och lätta saker <b>landar samtidigt</b>.','En fallande sak ökar sin fart lika mycket hela tiden. Den accelerationen heter <b>tyngdacceleration</b>.','En fallskärmshoppare bromsas av luften och når en <b>gränshastighet</b>. När skärmen vecklas ut ökar luftmotståndet och farten minskar.'],'Pilgrimsfalken kan nå cirka 320 km/h när den dyker – snabbast av alla djur.','Varför faller en fjäder långsammare än en sten? Det är <b>luften</b> som bromsar fjädern – inte att den är lätt. Testa själv här nedanför!',[['Faller en stor sten snabbare än en liten?','Nej, de faller lika snabbt. Tyngdaccelerationen är lika stor för alla föremål.'],['Vad heter farten en fallskärmshoppare inte kan komma över?','Gränshastighet – luften bromsar.']]],
+['kraft','Vad är en kraft?','s. 34',['Det behövs en <b>kraft</b> för att något ska börja röra sig, stanna eller ändra riktning.','En kraft <b>drar</b> eller <b>skjuter</b>. Den kan också få något att ändra form.','Vissa krafter verkar <b>på avstånd</b>, utan att något nuddar.','Vi kan inte se krafter – men vi ser vad de gör.','Kraft mäts i <b>newton (N)</b>. Väger du 48 kg drar jorden dig med ungefär 480 N.'],'Tumregel: ungefär 10 N för varje kilo.','',[['Hur märker man att krafter finns när man spelar tennis?','Bollen byter riktning och får fart när racketen slår till – och bollen trycks ihop lite. Det är krafter som verkar.'],['Vad heter enheten för kraft?','Newton, N.']]],
+['grav','Gravitation och tidvatten','s. 34–35',['<b>Isaac Newton</b> (slutet av 1600-talet) förstod att samma kraft som drar äpplet till marken håller himlakropparna i sina banor.','Den heter <b>gravitationskraft</b>, även <b>dragningskraft</b> eller <b>tyngdkraft</b>. Den håller dig kvar på jorden.','Gravitation finns mellan alla kroppar, men märks bara när minst en är väldigt stor. Större och närmare = starkare.','Jorden håller månen i sin bana. Solen håller planeterna i sina banor.','<b>Tidvatten</b>: månens gravitation drar i haven. Havet sjunker undan och kommer tillbaka två gånger per dygn. <b>Flod</b> = stiger, <b>ebb</b> = sjunker.'],'Skillnaden mellan ebb och flod kan bli mer än tio meter. Runt Sverige märks det knappt – våra hav är inte så djupa.','',[['Varför drar inte två stenar ihop sig mot varandra?','Gravitationen mellan dem är för liten – den märks bara om minst en kropp är väldigt stor, som jorden.'],['Vad är ebb och vad är flod?','Flod: vattnet stiger. Ebb: vattnet sjunker undan.']]],
+['frik','Friktion','s. 36–37',['<b>Friktionskraft</b> är kraften mellan två ytor som gnids mot varandra. Den bromsar – men ger också fäste så att man kan få fart.','Ju <b>ojämnare</b> yta, desto mer friktion. Lättare att glida på is än på betong.','<b>Lite friktion</b>: skridskor, glidvalla, kajak, curling. Luftmotstånd är också friktion – motvind!','<b>Mycket friktion</b>: bromsa bilen, vinterdäck och dubbar, fotbollsskor, klistervalla uppför.','Friktion blir till <b>värme</b> – gnugga händerna, tänd en tändsticka.'],'Utan friktion kan du inte ta fart – men om du väl rör dig glider du för evigt. I rymdens vakuum finns ingen friktion.','',[['Varför har vinterdäck större mönsterdjup?','För att öka friktionen och få bättre fäste på hala vägar.'],['Ge ett exempel på friktion som hjälper dig att få fart.','När du springer trycker skorna mot marken – friktionen ger fäste. På blank is halkar du.']]],
+['cirkel','Cirkelrörelse','s. 38 och 40',['När släggkastaren snurrar drar armen släggan <b>in mot mitten</b>. Den kraften heter <b>centripetalkraft</b> – "kraft som pekar mot centrum".','Ju fortare hon snurrar, desto <b>större</b> kraft behövs.','Släpper hon fortsätter släggan <b>rakt fram</b> från där hon släppte.','I en kurva är det <b>friktionen</b> mellan däck och väg som är centripetalkraften. På is åker bilen rakt fram.'],'Velodromcyklister rör sig runt en svängd bana – där verkar centripetalkraften.','Vanlig fälla: släggan flyger <b>inte</b> rakt utåt från mitten när hon släpper. Den fortsätter rakt fram i den riktning den var på väg. Testa på startsidan!',[['Åt vilket håll pekar centripetalkraften?','In mot cirkelns centrum.'],['Vad händer med en bil som kör in i en kurva på blank is?','Friktionen räcker inte, ingen centripetalkraft – bilen fortsätter rakt fram.']]],
+['tyngd','Tyngdpunkt','s. 39',['Alla föremål har en <b>tyngdpunkt</b> – punkten där gravitationskraften drar.','Man ritar kraftpilen från tyngdpunkten.','Ett föremål står stadigt om tyngdpunkten är <b>rakt över stödytan</b>, annars tippar det.','En enhjuling har liten stödyta – därför är det så lätt att ramla.'],'Testa: stå på ett ben. Du flyttar automatiskt kroppen så att tyngdpunkten hamnar över foten.','',[['Varför är det lättare att stå på två ben än ett?','Stödytan blir större, så det är lättare att hålla tyngdpunkten över den.']]],
+['mot','Kraft och motkraft','s. 39–40',['Håller du ett äpple drar gravitationen det nedåt. Handen trycker uppåt med en <b>motkraft</b> – <b>lika stor men åt motsatt håll</b>.','Motkraften kan göra nytta: när du simmar trycker du vattnet bakåt och åker framåt.','En raket pressar bränslet nedåt – motkraften lyfter raketen.','Trycker du mot bryggan glider båten iväg.'],'En Formel 1-förare måste vara fastspänd – bilen bromsar och accelererar så snabbt att krafterna blir stora.','',[['Varför faller inte äpplet genom handen?','Handen trycker uppåt med en motkraft som är lika stor som gravitationskraften.']]]
+];
+const LV=[['Snigel',0],['Joggare',60],['Cyklist',150],['Gepard',300],['Pilgrimsfalk',500],['Raket',800]];
+const KEY='nofysik-rorelse-v1';
+let S={xp:0,q:{},cards:{},ex:{},best:null};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function addXP(n){S.xp+=n;save();drawXP()}
+function drawXP(){let i=0;while(i<LV.length-1&&S.xp>=LV[i+1][1])i++;const lo=LV[i][1],hi=LV[i+1]?LV[i+1][1]:lo+400;$('lvl').textContent=LV[i][0];$('xpn').textContent=S.xp+' XP';$('xpbar').style.width=Math.min(100,(S.xp-lo)/(hi-lo)*100)+'%'}
+function rec(id,ok){const r=S.q[id]||{r:0,w:0,last:null};ok?r.r++:r.w++;r.last=ok;S.q[id]=r;save()}
+const missed=()=>Q.filter(q=>S.q[q[0]]&&S.q[q[0]].last===false);
+
+/* --- routing --- */
+const VIEWS=['start','lar','kort','quiz','rakna','forklara','prov'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'start';for(const x of VIEWS)$('v-'+x).classList.toggle('on',x===v);for(const a of $('nav').children)a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v),a.getAttribute('href')==='#'+v&&a.setAttribute('aria-current','page');if(v==='start')drawStart();if(v==='quiz')$('repN').textContent=missed().length;window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* --- start --- */
+function localISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function drawStart(){
+  const today=localISO(new Date());const test=new Date(2026,11,9);const now=new Date();now.setHours(0,0,0,0);const dl=Math.round((test-now)/864e5);
+  $('count').textContent=dl>1?dl+' dagar kvar till provet':dl===1?'Provet är imorgon!':dl===0?'Provdag – lycka till!':'Provet är gjort – bra jobbat!';
+  const P=[['2026-12-07','Måndag – lär dig','Gå igenom stationerna under "Lär dig". Kör begreppskorten en gång och en quizrunda. Ca 30 min.'],['2026-12-08','Tisdag – repetera','Begreppskort "bara de jag inte kan", Repetera fel i quizet, 5 räkneuppgifter och 4 förklara-frågor. Förklara högt för någon hemma!'],['2026-12-09','Onsdag – provdag','Snabbt provläge (10 min) på morgonen, kolla det du svarade fel på. Klart!']];
+  $('plan').innerHTML=P.map(p=>`<div class="${p[0]===today?'today':''}"><b>${p[1]}</b>${p[0]===today?' · idag':''}<br><span class="small">${p[2]}</span></div>`).join('');
+  $('mast').innerHTML=Object.keys(T).map(k=>{const qs=Q.filter(q=>q[1]===k);const m=qs.filter(q=>S.q[q[0]]&&S.q[q[0]].last).length;const p=Math.round(m/qs.length*100);return `<div class="mrow"><span>${T[k]}</span><span class="b"><i style="width:${p}%"></i></span><span>${p}%</span></div>`}).join('');
+}
+
+/* --- sling sim --- */
+const cv=$('sling'),cx=cv.getContext('2d');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let ang=0,released=false,ball=null,trail=[],relT=0,running=!reduce,last=0;
+function sizeC(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;c.getContext('2d').setTransform(d,0,0,d,0,0);return r}
+let CW=0,CH=0;const roS=new ResizeObserver(()=>{const r=sizeC(cv);CW=r.width;CH=r.height;drawSling()});roS.observe(cv);
+function arrow(c,x1,y1,x2,y2,col,w){const a=Math.atan2(y2-y1,x2-x1);c.strokeStyle=c.fillStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-Math.cos(a)*10,y2-Math.sin(a)*10);c.stroke();c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-14*Math.cos(a-.45),y2-14*Math.sin(a-.45));c.lineTo(x2-14*Math.cos(a+.45),y2-14*Math.sin(a+.45));c.closePath();c.fill()}
+function drawSling(){
+  if(!CW)return;const c=cx,ox=CW*.38,oy=CH*.5,R=Math.min(CW*.28,CH*.36);const ink=getComputedStyle(document.body).color;
+  c.clearRect(0,0,CW,CH);
+  c.setLineDash([6,8]);c.strokeStyle='rgba(120,120,120,.5)';c.lineWidth=2;c.beginPath();c.arc(ox,oy,R,0,7);c.stroke();c.setLineDash([]);
+  c.fillStyle='rgba(11,127,129,.18)';c.beginPath();c.arc(ox,oy,34,0,7);c.fill();
+  const om=+$('spd').value;
+  if(!released){const bx=ox+Math.cos(ang)*R,by=oy+Math.sin(ang)*R;
+    c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.moveTo(ox,oy);c.lineTo(bx,by);c.stroke();
+    const L=18+om*om*9;arrow(c,bx,by,bx-Math.cos(ang)*L,by-Math.sin(ang)*L,'#d4497a',5);
+    c.fillStyle='#d4497a';c.font='700 14px Nunito';c.fillText('centripetalkraft',Math.min(CW-120,Math.max(6,bx+14)),Math.max(18,Math.min(CH-8,by-14)));
+    const tx=-Math.sin(ang),ty=Math.cos(ang);c.globalAlpha=.45;arrow(c,bx,by,bx+tx*46,by+ty*46,ink,2);c.globalAlpha=1;
+    c.fillStyle=ink;c.beginPath();c.arc(bx,by,11,0,7);c.fill();
+  }else if(ball){
+    c.strokeStyle='rgba(212,73,122,.6)';c.lineWidth=3;c.setLineDash([2,6]);c.beginPath();trail.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.setLineDash([]);
+    c.fillStyle=ink;c.beginPath();c.arc(ball.x,ball.y,11,0,7);c.fill();
+  }
+  c.fillStyle='#0b7f81';c.beginPath();c.arc(ox,oy,15,0,7);c.fill();c.fillStyle='#ffd23f';c.beginPath();c.arc(ox,oy,7,0,7);c.fill();
+}
+function tick(t){const dt=Math.min(.05,(t-(last||t))/1000);last=t;const om=+$('spd').value*2.2;
+  if(!released){ang+=om*dt}else if(ball){ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;trail.push([ball.x,ball.y]);if(ball.x<-30||ball.x>CW+30||ball.y<-30||ball.y>CH+30){relT+=dt;if(relT>1.2){released=false;ball=null;trail=[];relT=0}}}
+  drawSling();if(running||released)requestAnimationFrame(tick);else last=0}
+if(running)requestAnimationFrame(tick);
+$('release').onclick=()=>{
+  if(reduce&&!running&&!released){running=true;requestAnimationFrame(tick);$('release').textContent='Släpp!';return}
+  if(released)return;const ox=CW*.38,oy=CH*.5,R=Math.min(CW*.28,CH*.36),om=+$('spd').value*2.2,v=om*R;
+  const bx=ox+Math.cos(ang)*R,by=oy+Math.sin(ang)*R;ball={x:bx,y:by,vx:-Math.sin(ang)*v,vy:Math.cos(ang)*v};trail=[[bx,by]];released=true;
+  $('simMsg').innerHTML='Rakt fram! När armen släpper finns ingen centripetalkraft kvar – släggan fortsätter i den riktning den var på väg. Öka farten: pilen blir längre, det krävs större kraft.';
+  if(!running)requestAnimationFrame(tick)};
+if(reduce)$('release').textContent='Snurra';
+$('spd').oninput=()=>{if(!running)drawSling()};
+
+/* --- stations --- */
+$('stations').innerHTML=ST.map((s,i)=>`<article class="card st"><div class="n">${i+1}</div><div><h3>${s[1]}</h3><div class="pg">Boken ${s[2]}</div><ul>${s[3].map(x=>`<li>${x}</li>`).join('')}</ul><div class="fact"><b>Kul fakta:</b> ${s[4]}</div>${s[5]?`<div class="miss">${s[5]}</div>`:''}${s[0]==='fall'?`<div class="fall"><b>Fallförsöket</b><div class="chips" id="fallPair"><button data-p="0" class="on">Sten + fjäder</button><button data-p="1">Stor sten + liten sten</button></div><div class="chips" id="fallAir"><button data-a="1" class="on">Med luft</button><button data-a="0">Utan luft (vakuum)</button></div><div class="fig"><canvas id="fallC" aria-label="Två föremål som faller"></canvas></div><button id="drop">Släpp båda!</button> <span id="fallMsg" class="small"></span></div>`:''}<h3 style="margin-top:14px;font-size:18px">Kolla dig själv</h3>${s[6].map(c=>`<details><summary>${c[0]}</summary><p>${c[1]}</p></details>`).join('')}<p style="margin-top:12px"><a href="#quiz" data-t="${s[0]}" class="toQ">Quiza på ${s[1].toLowerCase()} →</a></p></div></article>`).join('');
+
+/* fall sim */
+const fc=$('fallC'),fx=fc.getContext('2d');let FW=0,FH=0,pair=0,air=1,fy=null,fv=null,fa=false,ft0=0,fl=0;
+new ResizeObserver(()=>{const r=sizeC(fc);FW=r.width;FH=r.height;drawFall()}).observe(fc);
+function drawFall(){if(!FW)return;const c=fx,ink=getComputedStyle(document.body).color;c.clearRect(0,0,FW,FH);c.fillStyle='rgba(120,120,120,.35)';c.fillRect(0,FH-14,FW,14);
+  const ys=fy||[30,30],xs=[FW*.32,FW*.68];
+  // object 1: stone (big)
+  c.fillStyle='#7d7480';c.beginPath();c.ellipse(xs[0],ys[0],22,17,0,0,7);c.fill();
+  if(pair===0){c.save();c.translate(xs[1],ys[1]);c.rotate(-.5);c.strokeStyle=ink;c.lineWidth=2;c.fillStyle='rgba(212,73,122,.35)';c.beginPath();c.ellipse(0,0,26,8,0,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(-30,0);c.lineTo(26,0);c.stroke();c.restore()}
+  else{c.fillStyle='#7d7480';c.beginPath();c.ellipse(xs[1],ys[1],10,8,0,0,7);c.fill()}
+  c.fillStyle=ink;c.font='700 14px Nunito';c.textAlign='center';c.fillText(pair?'stor sten':'sten',xs[0],FH-22>ys[0]+40?FH-22:ys[0]-26);c.fillText(pair?'liten sten':'fjäder',xs[1],FH-22>ys[1]+40?FH-22:ys[1]-26);c.textAlign='start'}
+function fallTick(t){const dt=Math.min(.04,(t-(fl||t))/1000);fl=t;const g=420,floor=FH-30;let done=true;
+  for(let i=0;i<2;i++){if(fy[i]>=floor)continue;done=false;const feather=pair===0&&i===1&&air;if(feather){fv[i]=Math.min(fv[i]+g*dt,38)}else fv[i]+=g*dt;fy[i]=Math.min(floor,fy[i]+fv[i]*dt)}
+  drawFall();if(!done)requestAnimationFrame(fallTick);else{fl=0;$('fallMsg').textContent=pair===0&&air?'Fjädern bromsas av luften – inte för att den är lätt.':'De landade samtidigt! Tyngdaccelerationen är lika stor för båda.'}}
+$('drop').onclick=()=>{fy=[30,30];fv=[0,0];$('fallMsg').textContent='';if(reduce){fy=[FH-30,pair===0&&air?FH*.45:FH-30];drawFall();$('fallMsg').textContent=pair===0&&air?'Stenen är nere, fjädern svävar fortfarande – luften bromsar den.':'Båda nådde marken samtidigt!';return}requestAnimationFrame(fallTick)};
+const chipSet=(el,attr,cb)=>el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of el.children)x.classList.toggle('on',x===b);cb(b.dataset[attr])});
+chipSet($('fallPair'),'p',v=>{pair=+v;fy=null;drawFall()});chipSet($('fallAir'),'a',v=>{air=+v;fy=null;drawFall()});
+
+/* --- flashcards --- */
+let cMode='t',cDeck=[],cI=0;
+function deck(){let d=CARDS.map((c,i)=>i);if(cMode==='r')d=d.filter(i=>(S.cards[i]||1)<3);cDeck=shuffle(d);cI=0;showCard()}
+function showCard(){const f=$('fc');f.classList.remove('f');
+  if(!cDeck.length){$('fcF').textContent='Alla kort sitter!';$('fcB').textContent='Byt läge för att köra alla igen.';$('cardBtns').style.visibility='hidden';boxes();return}
+  $('cardBtns').style.visibility='visible';const c=CARDS[cDeck[cI%cDeck.length]];
+  if(cMode==='d'){$('fcF').textContent=c[1];$('fcF').style.fontSize='20px';$('fcB').innerHTML=`<div><b style="font:700 32px Fredoka">${c[0]}</b><em>Exempel: ${c[2]}</em></div>`}
+  else{$('fcF').textContent=c[0];$('fcF').style.fontSize='';$('fcB').innerHTML=`<div>${c[1]}<em>Exempel: ${c[2]}</em></div>`}boxes()}
+function boxes(){const b=[0,0,0];CARDS.forEach((c,i)=>b[(S.cards[i]||1)-1]++);$('boxes').innerHTML=`<span>Nya / inte än: ${b[0]}</span><span>På gång: ${b[1]}</span><span>Sitter: ${b[2]}</span><span>Kort ${Math.min(cI+1,cDeck.length)} av ${cDeck.length}</span>`}
+const flip=()=>$('fc').classList.toggle('f');$('fc').onclick=flip;$('fc').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}};
+function cardAns(ok){if(!cDeck.length)return;const i=cDeck[cI%cDeck.length];const b=S.cards[i]||1;S.cards[i]=ok?Math.min(3,b+1):1;if(ok)addXP(3);else save();
+  if(!ok)cDeck.push(i);cI++;if(cI>=cDeck.length){if(cMode==='r'){deck();return}cI=0;cDeck=shuffle(cDeck)}showCard()}
+$('cYes').onclick=()=>cardAns(true);$('cNo').onclick=()=>cardAns(false);
+chipSet($('cardMode'),'m',v=>{cMode=v;deck()});
+
+/* --- quiz --- */
+let qTopic='all',sess=[],sI=0,sOK=0,streak=0;
+$('qTopics').innerHTML=`<button data-t="all" class="on">Alla</button>`+Object.keys(T).map(k=>`<button data-t="${k}">${T[k]}</button>`).join('');
+chipSet($('qTopics'),'t',v=>{qTopic=v});
+function setTopic(t){qTopic=t;for(const x of $('qTopics').children)x.classList.toggle('on',x.dataset.t===t)}
+document.addEventListener('click',e=>{const a=e.target.closest('.toQ');if(a)setTopic(a.dataset.t)});
+function startQuiz(list){sess=list;sI=0;sOK=0;streak=0;$('qBox').hidden=false;showQ();$('qBox').scrollIntoView({block:'start',behavior:'smooth'})}
+$('qStart').onclick=()=>{const pool=Q.filter(q=>qTopic==='all'||q[1]===qTopic);const pri=q=>{const r=S.q[q[0]];return r?(r.last===false?0:2):1};const s=shuffle(pool).sort((a,b)=>pri(a)-pri(b));startQuiz(s.slice(0,10))};
+$('qRep').onclick=()=>{const m=missed();if(!m.length){$('qBox').hidden=false;$('qBox').innerHTML='<p class="done"><b>Inga fel att repetera just nu.</b> Kör en vanlig runda!</p>';return}startQuiz(shuffle(m).slice(0,10))};
+function renderMC(box,q,num,total,onAnswer,feedback){const opts=shuffle(q[3].map((t,i)=>[t,i===0]));
+  box.innerHTML=`<div class="qmeta"><span>Fråga ${num} av ${total} · ${T[q[1]]}</span><span class="streak" id="stk">${feedback&&streak>1?streak+' rätt i rad!':''}</span></div><div class="qq">${q[2]}</div><div class="opts">${opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div><div class="expl" id="ex"></div>`;
+  box.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const ok=opts[+b.dataset.i][1];const all=box.querySelectorAll('.opts button');
+    if(feedback){all.forEach((x,i)=>{x.disabled=true;if(opts[i][1])x.classList.add('ok')});if(!ok)b.classList.add('no')}else{all.forEach(x=>x.disabled=true);b.classList.add('ok')}
+    onAnswer(ok,b)}}
+function showQ(){const box=$('qBox');if(sI>=sess.length){const p=Math.round(sOK/sess.length*100);box.innerHTML=`<div class="done"><div class="big">${sOK}/${sess.length}</div><p><b>${p>=90?'Grymt! Du är på väg mot raketnivå.':p>=70?'Riktigt bra! Kör "Repetera fel" så sitter resten.':p>=40?'Bra start! Läs stationen igen för det du missade och kör en runda till.':'Ingen fara – fel är hur hjärnan lär sig. Läs "Lär dig" och försök igen.'}</b></p><div class="row"><button id="again">Ny runda</button><button class="ghost" onclick="location.hash='lar'">Till Lär dig</button></div></div>`;$('again').onclick=()=>$('qStart').click();$('repN').textContent=missed().length;return}
+  const q=sess[sI];renderMC(box,q,sI+1,sess.length,(ok)=>{rec(q[0],ok);let gain=0;if(ok){sOK++;streak++;gain=10+2*Math.min(streak-1,5);addXP(gain)}else streak=0;
+    const ex=$('ex');ex.innerHTML=`<b class="${ok?'r':'w'}">${ok?'Rätt! <span class="pop">+'+gain+' XP</span>':'Inte riktigt – den här kommer tillbaka i Repetera.'}</b><br>${q[4]}<div style="margin-top:10px"><button id="nx">${sI+1<sess.length?'Nästa fråga':'Se resultat'}</button></div>`;ex.classList.add('show');$('stk').textContent=streak>1?streak+' rätt i rad!':'';$('nx').onclick=()=>{sI++;showQ()};$('nx').focus()},true)}
+
+/* --- calc --- */
+let cLvl=1,cur=null;
+const WHO=[['Elin','cyklar',[10,12,15,20,25]],['Bussen','kör',[40,50,60,70,80]],['Tåget','kör',[90,100,120,150,200]],['Löparen','springer',[8,10,12]],['Bilen','kör',[60,70,80,90,110]]];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function genCalc(){const w=pick(WHO),v=pick(w[2]),t=pick([1,2,3,4]),s=v*t,k=Math.random();
+  if(cLvl===2){const r=Math.random();
+    if(r<.4){const a=pick(w[2]);let b=pick(w[2]);if((a+b)%2)b=a;return{q:`${w[0]} ${w[1]} i ${a} km/h en timme och sedan i ${b} km/h nästa timme. Vilken är medelhastigheten för båda timmarna?`,a:(a+b)/2,u:'km/h',sol:`Total sträcka: ${a} + ${b} = ${a+b} km. Total tid: 2 h. Medelhastighet = ${a+b} ÷ 2 = ${(a+b)/2} km/h.`}}
+    if(r<.75){const v2=pick([2,4,5,8,10]),s2=pick([100,200,400,800]);return{q:`En löpare springer ${s2} m på ${s2/v2} sekunder. Vilken är hastigheten i meter per sekund?`,a:v2,u:'m/s',sol:`Hastighet = sträcka ÷ tid = ${s2} ÷ ${s2/v2} = ${v2} m/s.`}}
+    const tm=pick([15,30,45]),vv=pick([20,40,60,80,120]);return{q:`En bil kör i ${vv} km/h i ${tm} minuter. Hur många kilometer kommer den?`,a:vv*tm/60,u:'km',sol:`${tm} minuter = ${tm/60===.25?'en kvarts':tm/60===.5?'en halv':'tre kvarts'} timme. Sträcka = ${vv} · ${String(tm/60).replace('.',',')} = ${String(vv*tm/60).replace('.',',')} km.`}}
+  if(k<.45)return{q:`${w[0]} ${w[1]} ${s} km på ${t} ${t>1?'timmar':'timme'}. Vilken är medelhastigheten?`,a:v,u:'km/h',sol:`Hastighet = sträcka ÷ tid = ${s} ÷ ${t} = ${v} km/h.`};
+  if(k<.75)return{q:`${w[0]} ${w[1]} i ${v} km/h i ${t} ${t>1?'timmar':'timme'}. Hur långt kommer ${w[0].toLowerCase()==='elin'?'hon':'den'}?`,a:s,u:'km',sol:`Sträcka = hastighet · tid = ${v} · ${t} = ${s} km.`};
+  return{q:`${w[0]} ska ${s} km och håller ${v} km/h. Hur många timmar tar det?`,a:t,u:'h',sol:`Tid = sträcka ÷ hastighet = ${s} ÷ ${v} = ${t} h.`}}
+function showCalc(){cur=genCalc();const st=S.calc||{r:0,w:0};$('cBox').innerHTML=`<div class="qmeta"><span>${cLvl===2?'Utmaning':'Lagom'}</span><span>Rätt hittills: ${st.r}</span></div><div class="calcq">${cur.q}</div><form class="ans" id="cForm"><input type="text" inputmode="decimal" id="cIn" aria-label="Ditt svar" autocomplete="off"><span class="u">${cur.u}</span><button>Kolla</button></form><div class="expl" id="cEx"></div>`;
+  $('cForm').onsubmit=e=>{e.preventDefault();const v=parseFloat($('cIn').value.replace(',','.').replace(/\s/g,''));if(isNaN(v))return;const ok=Math.abs(v-cur.a)<.01;S.calc=S.calc||{r:0,w:0};ok?S.calc.r++:S.calc.w++;if(ok)addXP(cLvl===2?20:15);else save();
+    $('cIn').disabled=true;$('cForm').querySelector('button').disabled=true;const ex=$('cEx');ex.innerHTML=`<b class="${ok?'r':'w'}">${ok?'Rätt! +'+(cLvl===2?20:15)+' XP':'Inte riktigt. Svaret är '+String(cur.a).replace('.',',')+' '+cur.u+'.'}</b><br>${cur.sol}<div style="margin-top:10px"><button id="cNx">Ny uppgift</button></div>`;ex.classList.add('show');$('cNx').onclick=showCalc;$('cNx').focus()}}
+chipSet($('cLevel'),'l',v=>{cLvl=+v;showCalc()});showCalc();
+
+/* --- explain --- */
+let eI=0;
+function exList(){$('exList').innerHTML=EX.map((e,i)=>`<button class="${S.ex[i]?'d':''} ${i===eI?'cur':''}" data-i="${i}" aria-label="Fråga ${i+1}">${i+1}</button>`).join('')}
+$('exList').onclick=e=>{const b=e.target.closest('button');if(!b)return;eI=+b.dataset.i;showEx()};
+function showEx(){exList();const e=EX[eI];const dr=(()=>{try{return sessionStorage.getItem('exd'+eI)||''}catch(x){return ''}})();
+  $('exBox').innerHTML=`<div class="qmeta"><span>Fråga ${eI+1} av ${EX.length}</span><span>${S.ex[eI]?'Klarad ✓':''}</span></div><div class="qq">${e[0]}</div><textarea id="exT" placeholder="Skriv med egna ord. Använd begreppen och ge exempel.">${dr.replace(/</g,'&lt;')}</textarea><button id="exShow">Visa facit</button><div id="exK" hidden><p><b>Bocka för det du fick med:</b></p><div class="kp">${e[1].map((k,i)=>`<label><input type="checkbox" data-i="${i}">${k}</label>`).join('')}</div><div class="model"><b>Exempel på ett bra svar:</b><br>${e[2]}</div><div class="row" style="justify-content:flex-start;margin-top:12px"><button class="teal" id="exDone">Klar – nästa</button></div></div>`;
+  $('exT').oninput=ev=>{try{sessionStorage.setItem('exd'+eI,ev.target.value)}catch(x){}};
+  $('exShow').onclick=()=>{$('exK').hidden=false;$('exShow').hidden=true};
+  $('exDone').onclick=()=>{const n=$('exBox').querySelectorAll('.kp input:checked').length,tot=e[1].length;const ok=n>=Math.ceil(tot*.75);if(n)addXP(n*5);if(ok)S.ex[eI]=true;else delete S.ex[eI];save();eI=(eI+1)%EX.length;showEx()}}
+showEx();
+
+/* --- exam --- */
+let ex=[],xI=0,xAns=[];
+function bestTxt(){$('best').textContent=S.best!=null?`Ditt bästa resultat: ${S.best} av 15.`:''}
+bestTxt();
+$('pStart').onclick=()=>{const keys=Object.keys(T);let picks=keys.map(k=>pick(Q.filter(q=>q[1]===k)));const rest=shuffle(Q.filter(q=>!picks.includes(q))).slice(0,4);picks=shuffle(picks.concat(rest));
+  const calcs=[0,0,0].map((_,i)=>{const o=cLvl;cLvl=i===2?2:1;const c=genCalc();cLvl=o;return c});ex=picks.map(q=>({mc:q})).concat(calcs.map(c=>({c})));ex.splice(4,0,ex.pop());ex.splice(9,0,ex.pop());xI=0;xAns=[];$('pBox').hidden=false;$('pStart').hidden=true;showX()};
+function showX(){const box=$('pBox');if(xI>=ex.length)return results();const it=ex[xI];
+  if(it.mc){renderMC(box,it.mc,xI+1,ex.length,ok=>{xAns.push(ok);rec(it.mc[0],ok);setTimeout(()=>{xI++;showX()},350)},false)}
+  else{box.innerHTML=`<div class="qmeta"><span>Fråga ${xI+1} av ${ex.length} · Räkna</span></div><div class="qq">${it.c.q}</div><form class="ans" id="xF"><input type="text" inputmode="decimal" id="xIn" aria-label="Ditt svar" autocomplete="off"><span class="u">${it.c.u}</span><button>Svara</button></form>`;$('xIn').focus();
+    $('xF').onsubmit=e=>{e.preventDefault();const v=parseFloat($('xIn').value.replace(',','.').replace(/\s/g,''));if(isNaN(v))return;it.given=v;xAns.push(Math.abs(v-it.c.a)<.01);xI++;showX()}}}
+function results(){const n=xAns.filter(Boolean).length;if(S.best==null||n>S.best)S.best=n;addXP(n*8);bestTxt();
+  const wrong=ex.map((it,i)=>[it,xAns[i]]).filter(p=>!p[1]);const byT={};ex.forEach((it,i)=>{const k=it.mc?T[it.mc[1]]:'Räkna';byT[k]=byT[k]||[0,0];byT[k][1]++;if(xAns[i])byT[k][0]++});
+  $('pBox').innerHTML=`<div class="done"><div class="big">${n}/15</div><p><b>${n>=13?'Du är redo för provet!':n>=10?'Bra! Kolla igenom felen nedan.':'Gå tillbaka till stationerna för det du missade och kör Repetera i quizet.'}</b> +${n*8} XP</p></div><div class="tbl">${Object.keys(byT).map(k=>`<div class="mrow"><span>${k}</span><span class="b"><i style="width:${byT[k][0]/byT[k][1]*100}%"></i></span><span>${byT[k][0]}/${byT[k][1]}</span></div>`).join('')}</div>${wrong.length?`<h3>Det här ska du titta på igen</h3><ul class="res">${wrong.map(p=>p[0].mc?`<li><b>${p[0].mc[2]}</b><br>Rätt svar: ${p[0].mc[3][0]}. ${p[0].mc[4]}</li>`:`<li><b>${p[0].c.q}</b><br>${p[0].c.sol}</li>`).join('')}</ul>`:''}<div class="row"><button id="pAgain">Gör ett nytt prov</button></div>`;
+  $('pAgain').onclick=()=>{$('pStart').hidden=false;$('pStart').click()};$('pBox').scrollIntoView({block:'start'})}
+
+drawXP();deck();route();
+}
+</script>
+</body>
+</html>
